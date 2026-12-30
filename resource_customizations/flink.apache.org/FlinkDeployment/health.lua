@@ -40,6 +40,19 @@ if status ~= nil and status.reconciliationStatus ~= nil then
     return health_status
   end
 
+  -- A rollback means the upgrade failed: the job runs again on the last stable spec.
+  if reconciliation.state == "ROLLED_BACK" then
+    health_status.status = "Degraded"
+    health_status.message = error_message() or "Deployment rolled back to the last stable spec"
+    return health_status
+  end
+
+  if reconciliation.state == "ROLLING_BACK" then
+    health_status.status = "Progressing"
+    health_status.message = "Rolling back to the last stable spec"
+    return health_status
+  end
+
   if reconciliation.success or reconciliation.state == "DEPLOYED" then
     if obj.metadata ~= nil and obj.metadata.generation ~= nil and status.observedGeneration ~= nil
         and obj.metadata.generation ~= status.observedGeneration then
@@ -53,6 +66,14 @@ if status ~= nil and status.reconciliationStatus ~= nil then
       return health_status
     end
 
+    -- The operator marks a deployment STABLE once its job has run. A job that restarts
+    -- after that is crash-looping.
+    if status.lifecycleState == "STABLE" and (job_state == "RESTARTING" or job_state == "FAILING") then
+      health_status.status = "Degraded"
+      health_status.message = "Job is " .. job_state .. " after the deployment was stable"
+      return health_status
+    end
+
     if job_spec ~= nil and not job_suspended and job_state ~= "RUNNING" and job_state ~= "FINISHED" then
       health_status.status = "Progressing"
       if job_state ~= nil then
@@ -60,6 +81,15 @@ if status ~= nil and status.reconciliationStatus ~= nil then
       else
         health_status.message = "Waiting for job to start"
       end
+      return health_status
+    end
+
+    -- Operators that report a lifecycle state only mark a running job STABLE after
+    -- they have checked it.
+    if job_state == "RUNNING" and not job_suspended and status.lifecycleState ~= nil
+        and status.lifecycleState ~= "STABLE" then
+      health_status.status = "Progressing"
+      health_status.message = "Waiting for the deployment to become stable"
       return health_status
     end
 

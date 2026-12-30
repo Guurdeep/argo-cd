@@ -54,3 +54,22 @@ tests:
 - healthStatus:
     status: Healthy
   inputPath: testdata/healthy_job_finished.yaml
+- healthStatus:
+    status: Degraded
+    message: "Deployment failed to become stable within the configured timeout, rolled back to the last stable spec"
+  inputPath: testdata/degraded_rolled_back.yaml
+- healthStatus:
+    status: Progressing
+    message: Rolling back to the last stable spec
+  inputPath: testdata/progressing_rolling_back.yaml
+- healthStatus:
+    status: Degraded
+    message: Job is RESTARTING after the deployment was stable
+  inputPath: testdata/degraded_job_restarting_after_stable.yaml
+- healthStatus:
+    status: Progressing
+    message: Waiting for the deployment to become stable
+  inputPath: testdata/progressing_running_not_stable.yaml
+- healthStatus:
+    status: Healthy
+  inputPath: testdata/healthy_running_stable.yaml
