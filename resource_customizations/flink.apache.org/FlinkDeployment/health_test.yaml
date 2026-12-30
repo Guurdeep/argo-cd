@@ -31,3 +31,45 @@ tests:
     status: Degraded
     message: "org.apache.flink.configuration.IllegalConfigurationException: TaskManager memory configuration failed: Cannot read memory size from config option ''taskmanager.memory.network.max''."
   inputPath: testdata/degraded_error.yaml
+- healthStatus:
+    status: Degraded
+    message: '{"type":"org.apache.flink.kubernetes.operator.exception.DeploymentFailedException","message":"back-off restarting failed container","additionalMetadata":{"reason":"CrashLoopBackOff"},"throwableList":[]}'
+  inputPath: testdata/degraded_jobmanager_error_after_deployment.yaml
+- healthStatus:
+    status: Degraded
+    message: Job has failed
+  inputPath: testdata/degraded_job_failed.yaml
+- healthStatus:
+    status: Degraded
+    message: "Invalid spec: parallelism must be positive"
+  inputPath: testdata/degraded_generation_not_observed_with_error.yaml
+- healthStatus:
+    status: Progressing
+    message: Waiting for Flink operator to observe the latest generation
+  inputPath: testdata/progressing_generation_not_observed.yaml
+- healthStatus:
+    status: Progressing
+    message: Job is RECONCILING
+  inputPath: testdata/progressing_job_reconciling.yaml
+- healthStatus:
+    status: Healthy
+  inputPath: testdata/healthy_job_finished.yaml
+- healthStatus:
+    status: Degraded
+    message: "Deployment failed to become stable within the configured timeout, rolled back to the last stable spec"
+  inputPath: testdata/degraded_rolled_back.yaml
+- healthStatus:
+    status: Progressing
+    message: Rolling back to the last stable spec
+  inputPath: testdata/progressing_rolling_back.yaml
+- healthStatus:
+    status: Degraded
+    message: Job is RESTARTING after the deployment was stable
+  inputPath: testdata/degraded_job_restarting_after_stable.yaml
+- healthStatus:
+    status: Progressing
+    message: Waiting for the deployment to become stable
+  inputPath: testdata/progressing_running_not_stable.yaml
+- healthStatus:
+    status: Healthy
+  inputPath: testdata/healthy_running_stable.yaml

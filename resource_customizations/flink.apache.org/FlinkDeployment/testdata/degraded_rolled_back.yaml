@@ -1,0 +1,13 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+spec:
+  job:
+    state: running
+status:
+  error: "Deployment failed to become stable within the configured timeout, rolled back to the last stable spec"
+  lifecycleState: ROLLED_BACK
+  jobManagerDeploymentStatus: READY
+  jobStatus:
+    state: RUNNING
+  reconciliationStatus:
+    state: ROLLED_BACK

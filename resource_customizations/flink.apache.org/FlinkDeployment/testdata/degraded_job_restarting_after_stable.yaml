@@ -1,0 +1,12 @@
+apiVersion: flink.apache.org/v1beta1
+kind: FlinkDeployment
+spec:
+  job:
+    state: running
+status:
+  lifecycleState: STABLE
+  jobManagerDeploymentStatus: READY
+  jobStatus:
+    state: RESTARTING
+  reconciliationStatus:
+    state: DEPLOYED
